@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Earnify - Earning App</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    
+    header {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    header h1 {
+      margin: 0;
+      font-size: 2.5em;
+      font-weight: bold;
+    }
+    
+    header p {
+      margin: 10px 0 0 0;
+      font-size: 1.1em;
+      opacity: 0.9;
+    }
+    
+    .container {
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 20px;
+    }
+    
+    .task-card, .wallet-card {
+      background: white;
+      padding: 25px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .task-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 35px rgba(0,0,0,0.2);
+    }
+    
+    .wallet-card {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      text-align: center;
+    }
+    
+    .wallet-card h3 {
+      margin-top: 0;
+      font-size: 1.8em;
+      margin-bottom: 15px;
+    }
+    
+    .task-card h3 {
+      margin-top: 0;
+      color: #333;
+      font-size: 1.4em;
+      margin-bottom: 10px;
+    }
+    
+    .task-card p {
+      color: #666;
+      margin-bottom: 15px;
+      font-size: 1.1em;
+    }
+    
+    button {
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+      margin-top: 10px;
+    }
+    
+    button:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    .withdraw-btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+    
+    .withdraw-btn:hover {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      box-shadow: 0 5px 15px rgba(245, 158, 11, 0.4);
+    }
+    
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0 15px;
+      border: 2px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.3s ease;
+    }
+    
+    input:focus {
+      outline: none;
+      border-color: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    }
+    
+    .note {
+      font-size: 14px;
+      opacity: 0.8;
+      margin-bottom: 15px;
+    }
+    
+    .withdraw-form {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border-radius: 10px;
+      margin-top: 15px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    .stat-item {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      border-radius: 10px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .stat-number {
+      font-size: 1.5em;
+      font-weight: bold;
+      display: block;
+    }
+    
+    .stat-label {
+      font-size: 0.9em;
+      opacity: 0.8;
+    }
+    
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 14px;
+    }
+    
+    .task-completed {
+      opacity: 0.6;
+      pointer-events: none;
+    }
+    
+    .task-completed button {
+      background: #6b7280;
+      cursor: not-allowed;
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: #10b981;
+      color: white;
+      padding: 15px 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      z-index: 1000;
+      transform: translateX(400px);
+      transition: transform 0.3s ease;
+    }
+    
+    .notification.show {
+      transform: translateX(0);
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 15px 0;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+    
+    @media (max-width: 640px) {
+      .container {
+        margin: 10px;
+        padding: 15px;
+      }
+      
+      header h1 {
+        font-size: 2em;
+      }
+      
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>💰 Earnify</h1>
+    <p>Complete simple tasks & earn real money</p>
+  </header>
+
+  <div class="container">
+
+    <div class="wallet-card">
+      <h3>👜 Your Wallet: ₹<span id="wallet">0</span></h3>
+      <p class="note">Withdraw only if balance is ₹20 or more</p>
+      
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <p class="note" id="progressText">₹0 / ₹20 to minimum withdrawal</p>
+      
+      <div class="stats">
+        <div class="stat-item">
+          <span class="stat-number" id="tasksCompleted">0</span>
+          <span class="stat-label">Tasks Done</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number" id="totalEarned">₹0</span>
+          <span class="stat-label">Total Earned</span>
+        </div>
+      </div>
+      
+      <button class="withdraw-btn" onclick="toggleWithdrawForm()">💸 Request Withdrawal</button>
+
+      <div id="withdrawForm" class="withdraw-form" style="display:none;">
+        <input type="text" id="name" placeholder="Your Full Name" required />
+        <input type="email" id="email" placeholder="Your Email Address" required />
+        <input type="text" id="upi" placeholder="Your UPI ID (e.g., user@paytm)" required />
+        <input type="number" id="amount" placeholder="Withdraw Amount (min ₹20)" min="20" required />
+        <button onclick="requestWithdraw()">💸 Submit Withdrawal Request</button>
+        <button onclick="toggleWithdrawForm()" style="background: #6b7280; margin-top: 10px;">Cancel</button>
+      </div>
+    </div>
+
+    <div class="task-card" id="task1">
+      <h3>📷 Instagram Like & Follow</h3>
+      <p>₹3 for liking 5 posts and following our page</p>
+      <button onclick="completeTask(3, 'task1', 'Instagram Like & Follow')">Complete Task</button>
+    </div>
+
+    <div class="task-card" id="task2">
+      <h3>📺 Watch Advertisement</h3>
+      <p>₹2 for watching 30 second ad</p>
+      <button onclick="watchAd(2, 'task2', 'Watch Advertisement')">Watch Ad</button>
+    </div>
+
+    <div class="task-card" id="task3">
+      <h3>📢 Share & Refer Friends</h3>
+      <p>₹5 per successful referral</p>
+      <button onclick="shareApp(5, 'task3', 'Share & Refer Friends')">Share App</button>
+    </div>
+
+    <div class="task-card" id="task4">
+      <h3>🔔 YouTube Subscribe</h3>
+      <p>₹4 for subscribing to our channel</p>
+      <button onclick="youtubeSubscribe(4, 'task4', 'YouTube Subscribe')">Subscribe Now</button>
+    </div>
+
+    <div class="task-card" id="task5">
+      <h3>⭐ Rate Our App</h3>
+      <p>₹3 for rating us 5 stars on Play Store</p>
+      <button onclick="rateApp(3, 'task5', 'Rate Our App')">Rate 5 Stars</button>
+    </div>
+
+    <div class="task-card" id="task6">
+      <h3>💬 Join Telegram Group</h3>
+      <p>₹2 for joining our official Telegram group</p>
+      <button onclick="joinTelegram(2, 'task6', 'Join Telegram Group')">Join Group</button>
+    </div>
+
+  </div>
+
+  <footer>
+    © 2025 Earnify • All rights reserved • Secure & Trusted Platform
+  </footer>
+
+  <!-- Notification container -->
+  <div id="notification" class="notification"></div>
+
+  <script>
+    // Initialize data from localStorage
+    let earnings = parseInt(localStorage.getItem("earnings")) || 0;
+    let tasksCompleted = parseInt(localStorage.getItem("tasksCompleted")) || 0;
+    let totalEarned = parseInt(localStorage.getItem("totalEarned")) || 0;
+    let completedTasks = JSON.parse(localStorage.getItem("completedTasks")) || [];
+
+    // Update display on page load
+    updateDisplay();
+    markCompletedTasks();
+
+    function updateDisplay() {
+      document.getElementById("wallet").innerText = earnings;
+      document.getElementById("tasksCompleted").innerText = tasksCompleted;
+      document.getElementById("totalEarned").innerText = `₹${totalEarned}`;
+      
+      // Update progress bar
+      const progress = Math.min((earnings / 20) * 100, 100);
+      document.getElementById("progressFill").style.width = progress + "%";
+      
+      if (earnings >= 20) {
+        document.getElementById("progressText").innerText = "✅ Ready for withdrawal!";
+      } else {
+        document.getElementById("progressText").innerText = `₹${earnings} / ₹20 to minimum withdrawal`;
+      }
+    }
+
+    function markCompletedTasks() {
+      completedTasks.forEach(taskId => {
+        const taskElement = document.getElementById(taskId);
+        if (taskElement) {
+          taskElement.classList.add('task-completed');
+          const button = taskElement.querySelector('button');
+          button.innerHTML = '✅ Completed';
+        }
+      });
+    }
+
+    function showNotification(message, type = 'success') {
+      const notification = document.getElementById('notification');
+      notification.innerText = message;
+      notification.className = `notification show ${type}`;
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000);
+    }
+
+    function completeTask(amount, taskId, taskName) {
+      if (completedTasks.includes(taskId)) {
+        showNotification('❌ Task already completed!', 'error');
+        return;
+      }
+
+      // Simulate task verification
+      if (confirm(`Complete "${taskName}" task to earn ₹${amount}?\n\nClick OK to confirm task completion.`)) {
+        earnings += amount;
+        tasksCompleted++;
+        totalEarned += amount;
+        completedTasks.push(taskId);
+        
+        // Save to localStorage
+        localStorage.setItem("earnings", earnings);
+        localStorage.setItem("tasksCompleted", tasksCompleted);
+        localStorage.setItem("totalEarned", totalEarned);
+        localStorage.setItem("completedTasks", JSON.stringify(completedTasks));
+        
+        // Update display
+        updateDisplay();
+        
+        // Mark task as completed
+        const taskElement = document.getElementById(taskId);
+        taskElement.classList.add('task-completed');
+        const button = taskElement.querySelector('button');
+        button.innerHTML = '✅ Completed';
+        
+        showNotification(`🎉 ₹${amount} added! New Balance: ₹${earnings}`);
+      }
+    }
+
+    function watchAd(amount, taskId, taskName) {
+      if (completedTasks.includes(taskId)) {
+        showNotification('❌ Task already completed!', 'error');
+        return;
+      }
+
+      if (confirm('Watch a 30-second advertisement to earn ₹2?\n\nClick OK to start watching.')) {
+        // Simulate ad watching with countdown
+        let countdown = 30;
+        const button = document.querySelector(`#${taskId} button`);
+        const originalText = button.innerHTML;
+        
+        button.innerHTML = `⏱️ Watching... ${countdown}s`;
+        button.disabled = true;
+        
+        const timer = setInterval(() => {
+          countdown--;
+          button.innerHTML = `⏱️ Watching... ${countdown}s`;
+          
+          if (countdown <= 0) {
+            clearInterval(timer);
+            button.innerHTML = originalText;
+            button.disabled = false;
+            completeTask(amount, taskId, taskName);
+          }
+        }, 1000);
+      }
+    }
+
+    function shareApp(amount, taskId, taskName) {
+      if (completedTasks.includes(taskId)) {
+        showNotification('❌ Task already completed!', 'error');
+        return;
+      }
+
+      if (navigator.share) {
+        navigator.share({
+          title: 'Earnify - Earning App',
+          text: 'Join Earnify and start earning money by completing simple tasks!',
+          url: window.location.href
+        }).then(() => {
+          completeTask(amount, taskId, taskName);
+        });
+      } else {
+        // Fallback for browsers that don't support Web Share API
+        const shareText = `Join Earnify and start earning money by completing simple tasks! ${window.location.href}`;
+        
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(shareText).then(() => {
+            showNotification('📋 Share link copied to clipboard!');
+            completeTask(amount, taskId, taskName);
+          });
+        } else {
+          // Manual copy fallback
+          const textArea = document.createElement('textarea');
+          textArea.value = shareText;
+          document.body.appendChild(textArea);
+          textArea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textArea);
+          showNotification('📋 Share link copied to clipboard!');
+          completeTask(amount, taskId, taskName);
+        }
+      }
+    }
+
+    function youtubeSubscribe(amount, taskId, taskName) {
+      if (completedTasks.includes(taskId)) {
+        showNotification('❌ Task already completed!', 'error');
+        return;
+      }
+
+      if (confirm('Subscribe to our YouTube channel to earn ₹4?\n\nYou will be redirected to YouTube.')) {
+        // Open YouTube channel (replace with actual channel URL)
+        window.open('https://youtube.com/@earnifyapp', '_blank');
+        
+        // Simulate verification after a delay
+        setTimeout(() => {
+          if (confirm('Have you subscribed to our YouTube channel?\n\nClick OK to confirm and earn ₹4.')) {
+            completeTask(amount, taskId, taskName);
+          }
+        }, 3000);
+      }
+    }
+
+    function rateApp(amount, taskId, taskName) {
+      if (completedTasks.includes(taskId)) {
+        showNotification('❌ Task already completed!', 'error');
+        return;
+      }
+
+      if (confirm('Rate our app 5 stars on Play Store to earn ₹3?\n\nYou will be redirected to Play Store.')) {
+        // Open Play Store (replace with actual app URL)
+        window.open('https://play.google.com/store/apps/details?id=com.earnify.app', '_blank');
+        
+        setTimeout(() => {
+          if (confirm('Have you rated our app 5 stars?\n\nClick OK to confirm and earn ₹3.')) {
+            completeTask(amount, taskId, taskName);
+          }
+        }, 3000);
+      }
+    }
+
+    function joinTelegram(amount, taskId, taskName) {
+      if (completedTasks.includes(taskId)) {
+        showNotification('❌ Task already completed!', 'error');
+        return;
+      }
+
+      if (confirm('Join our Telegram group to earn ₹2?\n\nYou will be redirected to Telegram.')) {
+        // Open Telegram group (replace with actual group URL)
+        window.open('https://t.me/earnifyofficial', '_blank');
+        
+        setTimeout(() => {
+          if (confirm('Have you joined our Telegram group?\n\nClick OK to confirm and earn ₹2.')) {
+            completeTask(amount, taskId, taskName);
+          }
+        }, 3000);
+      }
+    }
+
+    function toggleWithdrawForm() {
+      const form = document.getElementById("withdrawForm");
+      const isHidden = form.style.display === "none";
+      form.style.display = isHidden ? "block" : "none";
+      
+      if (isHidden && earnings < 20) {
+        showNotification('❌ Minimum ₹20 required to withdraw', 'error');
+        form.style.display = "none";
+      }
+    }
+
+    function requestWithdraw() {
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const upi = document.getElementById("upi").value.trim();
+      const amount = parseInt(document.getElementById("amount").value);
+
+      // Validation
+      if (!name || !email || !upi || !amount) {
+        showNotification('❌ Please fill all fields!', 'error');
+        return;
+      }
+
+      if (amount < 20) {
+        showNotification('❌ Minimum ₹20 required to withdraw', 'error');
+        return;
+      }
+
+      if (amount > earnings) {
+        showNotification('❌ Insufficient balance', 'error');
+        return;
+      }
+
+      // Email validation
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        showNotification('❌ Please enter a valid email address', 'error');
+        return;
+      }
+
+      // UPI validation
+      if (!upi.includes('@')) {
+        showNotification('❌ Please enter a valid UPI ID (e.g., user@paytm)', 'error');
+        return;
+      }
+
+      // Process withdrawal
+      if (confirm(`Confirm withdrawal of ₹${amount}?\n\nName: ${name}\nEmail: ${email}\nUPI: ${upi}\n\nThis action cannot be undone.`)) {
+        earnings -= amount;
+        localStorage.setItem("earnings", earnings);
+        
+        // Save withdrawal request (in a real app, this would be sent to server)
+        const withdrawalData = {
+          name: name,
+          email: email,
+          upi: upi,
+          amount: amount,
+          timestamp: new Date().toISOString(),
+          status: 'pending'
+        };
+        
+        let withdrawals = JSON.parse(localStorage.getItem("withdrawals")) || [];
+        withdrawals.push(withdrawalData);
+        localStorage.setItem("withdrawals", JSON.stringify(withdrawals));
+        
+        updateDisplay();
+        toggleWithdrawForm();
+        
+        // Clear form
+        document.getElementById("name").value = '';
+        document.getElementById("email").value = '';
+        document.getElementById("upi").value = '';
+        document.getElementById("amount").value = '';
+        
+        showNotification(`✅ Withdrawal request of ₹${amount} submitted successfully!\nProcessing time: 24-48 hours`);
+      }
+    }
+
+    // Auto-save data every 30 seconds
+    setInterval(() => {
+      localStorage.setItem("earnings", earnings);
+      localStorage.setItem("tasksCompleted", tasksCompleted);
+      localStorage.setItem("totalEarned", totalEarned);
+    }, 30000);
+
+    // Prevent accidental page refresh
+    window.addEventListener('beforeunload', function(e) {
+      if (earnings > 0) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+  </script>
+
+</body>
+</html>
