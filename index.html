@@ -1,132 +1,466 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-	};
-</script>
-<script type="text/javascript" src="//www.highperformanceformat.com/e72aa752c99e58d52c6a05b2c33afd29/invoke.js"></script>
-</script>
-<script type="text/javascript" src="//www.highperformanceformat.com/e72aa752c99e58d52c6a05b2c33afd29/invoke.js"></script>
-  <meta charset="UTF-8" />
-  <title>LoveConnect</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <style>
-    body {
-      margin: 0;
-      font-family: 'Segoe UI', sans-serif;
-      background: #fff0f3;
-      color: #333;
-    }
-    header {
-      background: #ffccd5;
-      text-align: center;
-      font-size: 1.5rem;
-      font-weight: bold;
-      padding: 1rem;
-    }
-    .auth {
-      max-width: 400px;
-      margin: auto;
-      padding: 1rem;
-    }
-    input, button {
-      display: block;
-      width: 100%;
-      margin: 0.5rem 0;
-      padding: 0.75rem;
-      font-size: 1rem;
-      border-radius: 8px;
-      border: 1px solid #ccc;
-    }
-    button {
-      background: #ff6f91;
-      color: white;
-      border: none;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="EarnApp - Complete tasks and watch ads to earn money">
+    <meta name="keywords" content="earning app, tasks, rewards, money, ads">
+    <meta name="author" content="EarnApp">
+    <title>EarnApp - Start Earning Today</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 </head>
 <body>
-  <header>💕 LoveConnect 💕</header>
-  <div class="auth">
-    <input type="email" id="email" placeholder="Email" />
-    <input type="password" id="password" placeholder="Password" />
-    <button onclick="signUp()">Sign Up</button>
-    <button onclick="login()">Login</button>
-  </div>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="spinner"></div>
+        <p>Loading EarnApp...</p>
+    </div>
 
-  <!-- Firebase SDKs -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
-    import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-database.js";
+    <!-- Navigation Header -->
+    <header class="header" id="header">
+        <nav class="nav">
+            <div class="nav-brand">
+                <i class="fas fa-coins"></i>
+                <span>EarnApp</span>
+            </div>
+            <div class="nav-menu">
+                <button class="nav-toggle" id="nav-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <ul class="nav-list" id="nav-list">
+                    <li><a href="#home" class="nav-link active">Home</a></li>
+                    <li><a href="#earn" class="nav-link">Earn</a></li>
+                    <li><a href="#wallet" class="nav-link">Wallet</a></li>
+                    <li><a href="#profile" class="nav-link">Profile</a></li>
+                    <li><button class="btn btn-logout" id="logout-btn" style="display: none;">Logout</button></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
 
-    // ✅ Your new Firebase config here — paste your new key below
-    const firebaseConfig = {
-      apiKey: "AIzaSyBlFlQ2Np6HY9DrEkLPfBP1_IIf-07rnB8", // 👈 Yahi naya key hai!
-      authDomain: "video-call-app-5b08c.firebaseapp.com",
-      databaseURL: "https://video-call-app-5b08c-default-rtdb.firebaseio.com",
-      projectId: "video-call-app-5b08c",
-      storageBucket: "video-call-app-5b08c.appspot.com",
-      messagingSenderId: "299146561430",
-      appId: "1:299146561430:web:b13e43d09dd6e37de7bfb7"
-    };
+    <!-- Main Container -->
+    <main class="main-container">
+        
+        <!-- Authentication Section -->
+        <section id="auth-section" class="section auth-section">
+            <div class="container">
+                <div class="auth-container">
+                    <div class="auth-header">
+                        <h1><i class="fas fa-coins"></i> EarnApp</h1>
+                        <p>Start earning money by completing simple tasks</p>
+                    </div>
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
+                    <!-- Login Form -->
+                    <div id="login-form" class="auth-form">
+                        <h2>Welcome Back</h2>
+                        <form id="loginForm">
+                            <div class="form-group">
+                                <label for="login-email">Email</label>
+                                <input type="email" id="login-email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="login-password">Password</label>
+                                <input type="password" id="login-password" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Login</button>
+                        </form>
+                        <p class="auth-switch">
+                            Don't have an account? 
+                            <a href="#" id="show-register">Register here</a>
+                        </p>
+                    </div>
 
-    window.signUp = function () {
-      const email = document.getElementById("email").value;
-      const password = document.getElementById("password").value;
+                    <!-- Register Form -->
+                    <div id="register-form" class="auth-form" style="display: none;">
+                        <h2>Join EarnApp</h2>
+                        <form id="registerForm">
+                            <div class="form-group">
+                                <label for="register-name">Full Name</label>
+                                <input type="text" id="register-name" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="register-email">Email</label>
+                                <input type="email" id="register-email" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="register-password">Password</label>
+                                <input type="password" id="register-password" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="register-phone">Phone Number</label>
+                                <input type="tel" id="register-phone" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary">Register</button>
+                        </form>
+                        <p class="auth-switch">
+                            Already have an account? 
+                            <a href="#" id="show-login">Login here</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
-      createUserWithEmailAndPassword(auth, email, password)
-        .then(() => alert("Sign up successful!"))
-        .catch((error) => alert("Error: " + error.message));
-    };
+        <!-- Dashboard Section -->
+        <section id="dashboard-section" class="section dashboard-section" style="display: none;">
+            
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <div class="container">
+                    <div class="welcome-content">
+                        <h2>Welcome back, <span id="user-name">User</span>!</h2>
+                        <p>Ready to earn more today?</p>
+                    </div>
+                    <div class="balance-display">
+                        <div class="balance-card">
+                            <i class="fas fa-wallet"></i>
+                            <div>
+                                <span class="balance-label">Current Balance</span>
+                                <span class="balance-amount" id="balance-amount">₹0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-    window.login = function () {
-      const email = document.getElementById("email").value;
-      const password = document.getElementById("password").value;
+            <!-- Earning Section -->
+            <div id="earn-section" class="container">
+                <div class="section-header">
+                    <h3><i class="fas fa-tasks"></i> Earning Opportunities</h3>
+                    <p>Complete tasks and watch ads to earn rewards</p>
+                </div>
 
-      signInWithEmailAndPassword(auth, email, password)
-        .then((userCredential) => {
-          alert("Logged in as: " + userCredential.user.email);
-        })
-        .catch((error) => alert("Login failed: " + error.message));
-    };
+                <!-- AdMob Ad Placeholder -->
+                <div class="ad-container">
+                    <div class="ad-placeholder">
+                        <i class="fas fa-play-circle"></i>
+                        <h4>Rewarded Video Ad</h4>
+                        <p>Watch a short video to earn ₹5</p>
+                        <button class="btn btn-ad" id="watch-ad-btn">
+                            <i class="fas fa-play"></i> Watch Ad
+                        </button>
+                        <small class="ad-note">* AdMob integration placeholder - replace with actual ad implementation</small>
+                    </div>
+                </div>
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        set(ref(db, "users/" + user.uid), {
-          email: user.email
-        });
-      }
-    });
-  </script>
-</body><script type="text/javascript">
-	atOptions = {
-		'key' : 'e72aa752c99e58d52c6a05b2c33afd29',
-		'format' : 'iframe',
-		'height' : 90,
-		'width' : 728,
-		'params' : {}
-	};
-</script>
-<script type="text/javascript" src="//www.highperformanceformat.com/e72aa752c99e58d52c6a05b2c33afd29/invoke.js"></script>
-</html><script type="text/javascript">
-	atOptions = {
-		'key' : 'e72aa752c99e58d52c6a05b2c33afd29',
-		'format' : 'iframe',
-		'height' : 90,
-		'width' : 728,
-		'params' : {}
-	};
-</script><script type="text/javascript">
-	atOptions = {
-		'key' : 'b8b6ab6e0cefb7ab70e9997381817f52',
-		'format' : 'iframe',
-		'height' : 50,
-		'width' : 320,
-		'params' : {}
-	};
-</script>
-<script type="text/javascript" src="//www.highperformanceformat.com/b8b6ab6e0cefb7ab70e9997381817f52/invoke.js"></script>
+                <!-- Task Cards -->
+                <div class="tasks-grid">
+                    <div class="task-card">
+                        <div class="task-icon">
+                            <i class="fas fa-thumbs-up"></i>
+                        </div>
+                        <div class="task-content">
+                            <h4>Social Media Like</h4>
+                            <p>Like our Facebook page</p>
+                            <span class="task-reward">+₹2</span>
+                        </div>
+                        <button class="btn btn-task" data-task="social-like" data-reward="2">
+                            Complete
+                        </button>
+                    </div>
+
+                    <div class="task-card">
+                        <div class="task-icon">
+                            <i class="fas fa-share"></i>
+                        </div>
+                        <div class="task-content">
+                            <h4>Share App</h4>
+                            <p>Share app with friends</p>
+                            <span class="task-reward">+₹10</span>
+                        </div>
+                        <button class="btn btn-task" data-task="share-app" data-reward="10">
+                            Complete
+                        </button>
+                    </div>
+
+                    <div class="task-card">
+                        <div class="task-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="task-content">
+                            <h4>Rate App</h4>
+                            <p>Give us 5 stars on Play Store</p>
+                            <span class="task-reward">+₹15</span>
+                        </div>
+                        <button class="btn btn-task" data-task="rate-app" data-reward="15">
+                            Complete
+                        </button>
+                    </div>
+
+                    <div class="task-card">
+                        <div class="task-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div class="task-content">
+                            <h4>Refer Friend</h4>
+                            <p>Invite a friend to join</p>
+                            <span class="task-reward">+₹25</span>
+                        </div>
+                        <button class="btn btn-task" data-task="refer-friend" data-reward="25">
+                            Complete
+                        </button>
+                    </div>
+
+                    <div class="task-card">
+                        <div class="task-icon">
+                            <i class="fas fa-poll"></i>
+                        </div>
+                        <div class="task-content">
+                            <h4>Complete Survey</h4>
+                            <p>Answer a quick survey</p>
+                            <span class="task-reward">+₹8</span>
+                        </div>
+                        <button class="btn btn-task" data-task="survey" data-reward="8">
+                            Complete
+                        </button>
+                    </div>
+
+                    <div class="task-card">
+                        <div class="task-icon">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <div class="task-content">
+                            <h4>Install App</h4>
+                            <p>Download sponsored app</p>
+                            <span class="task-reward">+₹20</span>
+                        </div>
+                        <button class="btn btn-task" data-task="install-app" data-reward="20">
+                            Complete
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wallet Section -->
+            <div id="wallet-section" class="container">
+                <div class="section-header">
+                    <h3><i class="fas fa-wallet"></i> My Wallet</h3>
+                    <p>Track your earnings and withdraw money</p>
+                </div>
+
+                <div class="wallet-grid">
+                    <div class="wallet-card">
+                        <div class="wallet-stat">
+                            <i class="fas fa-coins"></i>
+                            <div>
+                                <span class="stat-value" id="total-earned">₹0</span>
+                                <span class="stat-label">Total Earned</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wallet-card">
+                        <div class="wallet-stat">
+                            <i class="fas fa-tasks"></i>
+                            <div>
+                                <span class="stat-value" id="tasks-completed">0</span>
+                                <span class="stat-label">Tasks Completed</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wallet-card">
+                        <div class="wallet-stat">
+                            <i class="fas fa-eye"></i>
+                            <div>
+                                <span class="stat-value" id="ads-watched">0</span>
+                                <span class="stat-label">Ads Watched</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Withdrawal Section -->
+                <div class="withdrawal-section">
+                    <div class="withdrawal-card" id="withdrawal-card" style="display: none;">
+                        <h4><i class="fas fa-money-bill-wave"></i> Request Withdrawal</h4>
+                        <p>Minimum withdrawal amount: ₹100</p>
+                        <div class="withdrawal-form">
+                            <div class="form-group">
+                                <label for="withdrawal-amount">Amount</label>
+                                <input type="number" id="withdrawal-amount" min="100" placeholder="Enter amount">
+                            </div>
+                            <div class="form-group">
+                                <label for="payment-method">Payment Method</label>
+                                <select id="payment-method">
+                                    <option value="upi">UPI</option>
+                                    <option value="bank">Bank Transfer</option>
+                                    <option value="paytm">Paytm</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="payment-details">Payment Details</label>
+                                <input type="text" id="payment-details" placeholder="UPI ID / Account Number">
+                            </div>
+                            <button class="btn btn-primary" id="request-withdrawal-btn">
+                                <i class="fas fa-paper-plane"></i> Request Withdrawal
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="withdrawal-pending" id="withdrawal-pending" style="display: none;">
+                        <i class="fas fa-clock"></i>
+                        <h4>Withdrawal Request Pending</h4>
+                        <p>Your withdrawal request is being processed</p>
+                    </div>
+                </div>
+
+                <!-- Transaction History -->
+                <div class="transaction-history">
+                    <h4><i class="fas fa-history"></i> Recent Transactions</h4>
+                    <div id="transaction-list" class="transaction-list">
+                        <!-- Transactions will be populated by JavaScript -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Section -->
+            <div id="profile-section" class="container">
+                <div class="section-header">
+                    <h3><i class="fas fa-user"></i> My Profile</h3>
+                    <p>Manage your account information</p>
+                </div>
+
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <div class="profile-avatar">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <div class="profile-info">
+                            <h4 id="profile-name">User Name</h4>
+                            <p id="profile-email">user@example.com</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Member Since</span>
+                            <span class="stat-value" id="member-since">Today</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Phone</span>
+                            <span class="stat-value" id="profile-phone">+91 XXXXXXXXXX</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Panel Section -->
+        <section id="admin-section" class="section admin-section" style="display: none;">
+            <div class="container">
+                <div class="admin-header">
+                    <h2><i class="fas fa-shield-alt"></i> Admin Dashboard</h2>
+                    <p>Manage users and withdrawal requests</p>
+                    <button class="btn btn-secondary" id="admin-logout">Back to User Panel</button>
+                </div>
+
+                <!-- Admin Stats -->
+                <div class="admin-stats">
+                    <div class="stat-card">
+                        <i class="fas fa-users"></i>
+                        <div>
+                            <span class="stat-number" id="total-users">0</span>
+                            <span class="stat-label">Total Users</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <div>
+                            <span class="stat-number" id="pending-withdrawals">0</span>
+                            <span class="stat-label">Pending Withdrawals</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fas fa-coins"></i>
+                        <div>
+                            <span class="stat-number" id="total-payouts">₹0</span>
+                            <span class="stat-label">Total Payouts</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Management -->
+                <div class="admin-panel">
+                    <div class="panel-section">
+                        <h3><i class="fas fa-users"></i> Users Management</h3>
+                        <div class="table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Balance</th>
+                                        <th>Joined</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body">
+                                    <!-- Users will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Withdrawal Requests -->
+                    <div class="panel-section">
+                        <h3><i class="fas fa-money-bill-wave"></i> Withdrawal Requests</h3>
+                        <div class="table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Amount</th>
+                                        <th>Method</th>
+                                        <th>Details</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="withdrawals-table-body">
+                                    <!-- Withdrawals will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Admin Access Button (Hidden) -->
+    <div class="admin-access" style="display: none;">
+        <button class="btn btn-admin" id="admin-access-btn">
+            <i class="fas fa-shield-alt"></i> Admin Panel
+        </button>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-check-circle"></i>
+                <h3>Success!</h3>
+            </div>
+            <p id="success-message">Operation completed successfully</p>
+            <button class="btn btn-primary" id="success-ok">OK</button>
+        </div>
+    </div>
+
+    <!-- Error Modal -->
+    <div id="error-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-exclamation-circle"></i>
+                <h3>Error</h3>
+            </div>
+            <p id="error-message">An error occurred</p>
+            <button class="btn btn-secondary" id="error-ok">OK</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
